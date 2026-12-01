@@ -1,193 +1,295 @@
 /*
- * PERSONAGENS: OMI TOWER DEFENSE (POTW)
+ * PERSONAGENS: OMI TOWER DEFENSE (POTW) — EDIÇÃO DELUXE 3D
  * Autor: Felipe (9C - Computação)
- * Jogo educacional de Pensamento Lógico com sistema de sorteio (summon) e vantagens elementais.
+ * Motor 3D nativo em Canvas com 8 Guardiões originais, sistema de Banner/Summon,
+ * evolução de torres (Nível 1 a 3) e desafios progressivos de Pensamento Lógico.
  */
 (function () {
   "use strict";
 
-  // Catálogo completo de Guardiões disponíveis para sorteio (Summon)
+  // Catálogo completo com 8 Guardiões originais (ispirado em sistemas de banner/summon)
   var GUARDIOES_CATALOGO = [
     {
       id: "agua",
-      nome: "Maré Azul",
+      nome: "Kairo Maré",
       elemento: "Água",
       emoji: "💧",
       raridade: "Comum",
-      habilidade: "Vence Fogo e completa sequências de Água (+100 pts)",
+      arma: "tridente",
+      cores3d: { topo: "#7dd3fc", frente: "#0284c7", lado: "#1e3a8a", aura: "#38bdf8", capa: "#0369a1" },
+      habilidade: "Vence Fogo e apaga barreiras flamejantes (+100 pts)",
       bonusPontos: 100,
     },
     {
       id: "fogo",
-      nome: "Igni",
+      nome: "Zuko Brasa",
       elemento: "Fogo",
       emoji: "🔥",
       raridade: "Comum",
-      habilidade: "Vence Planta e derrete barreiras de Gelo (+100 pts)",
+      arma: "espada",
+      cores3d: { topo: "#fdba74", frente: "#ea580c", lado: "#7f1d1d", aura: "#fb923c", capa: "#991b1b" },
+      habilidade: "Vence Planta e derrete armaduras de Gelo (+100 pts)",
       bonusPontos: 100,
     },
     {
+      id: "terra",
+      nome: "Tora Rocha",
+      elemento: "Terra",
+      emoji: "🪨",
+      raridade: "Raro",
+      arma: "escudo",
+      cores3d: { topo: "#d6d3d1", frente: "#78716c", lado: "#292524", aura: "#f59e0b", capa: "#44403c" },
+      habilidade: "Bloqueia Raio e reduz dano se errar (-15% em vez de -35%)",
+      bonusPontos: 120,
+    },
+    {
       id: "planta",
-      nome: "Broto Vivo",
+      nome: "Lira Flora",
       elemento: "Planta",
       emoji: "🌿",
       raridade: "Raro",
-      habilidade: "Absorve Água e cura +5% da Base ao acertar (+130 pts)",
+      arma: "cajado",
+      cores3d: { topo: "#86efac", frente: "#16a34a", lado: "#14532d", aura: "#4ade80", capa: "#15803d" },
+      habilidade: "Absorve Água/Terra e cura +10% da Base ao acertar",
       bonusPontos: 130,
-      curaBase: 5,
+      curaBase: 10,
     },
     {
       id: "raio",
-      nome: "Volt Omi",
+      nome: "Volt Jin",
       elemento: "Raio",
       emoji: "⚡",
       raridade: "Epico",
-      habilidade: "Anula escudos mecânicos e dá pontos extras (+160 pts)",
+      arma: "lanca",
+      cores3d: { topo: "#fef08a", frente: "#eab308", lado: "#4c1d95", aura: "#facc15", capa: "#6b21a8" },
+      habilidade: "Sobrecarrega Drones mecânicos e dá +30 Gemas extras",
       bonusPontos: 160,
+      bonusGemas: 30,
+    },
+    {
+      id: "gelo",
+      nome: "Nyx Cristal",
+      elemento: "Gelo",
+      emoji: "❄️",
+      raridade: "Epico",
+      arma: "cajado",
+      cores3d: { topo: "#cffafe", frente: "#06b6d4", lado: "#164e63", aura: "#67e8f9", capa: "#0e7490" },
+      habilidade: "Congela chefes velozes na pista 3D (+170 pts)",
+      bonusPontos: 170,
+    },
+    {
+      id: "sombra",
+      nome: "Kage Eclipse",
+      elemento: "Sombra",
+      emoji: "🌑",
+      raridade: "Lendario",
+      arma: "espada",
+      cores3d: { topo: "#e9d5ff", frente: "#7e22ce", lado: "#1e1b4b", aura: "#c084fc", capa: "#3b0764" },
+      habilidade: "Anula ilusões lógicas e concede +200 pontos críticos",
+      bonusPontos: 200,
     },
     {
       id: "estrela",
-      nome: "Orbe Cósmico",
+      nome: "Solis Omi",
       elemento: "Cósmico",
       emoji: "🌟",
-      raridade: "Lendario",
-      habilidade: "Mestre da Lógica: bônus máximo e recupera +10% da Base (+220 pts)",
-      bonusPontos: 220,
-      curaBase: 10,
+      raridade: "Mitico",
+      arma: "asas",
+      cores3d: { topo: "#fef9c3", frente: "#ec4899", lado: "#4c0519", aura: "#fbbf24", capa: "#be123c" },
+      habilidade: "Unidade Mítica: poder supremo e recupera +15% da Base (+260 pts)",
+      bonusPontos: 260,
+      curaBase: 15,
     },
   ];
 
-  // As 8 ondas do jogo com cenários variados e desafios de pensamento lógico
+  // 8 Ondas com dificuldade crescente de Pensamento Lógico
   var ONDAS = [
     {
       numero: 1,
+      dificuldade: "★☆☆",
       temaClasse: "theme-floresta",
-      bioma: "🌲 Floresta Ancestral",
+      bioma: "🌲 Floresta Ancestral 3D",
+      ceuTopo: "#064e3b",
+      ceuBase: "#022c22",
+      chaoCor: "#14532d",
+      trilhaCor: "#78350f",
       inimigoNome: "Chama Rubra",
-      inimigoEmoji: "🔥",
-      tipoDesafio: "Regra SE... ENTÃO",
-      pergunta: "SE o invasor é do elemento FOGO, ENTÃO qual elemento causa dano extra para detê-lo?",
+      chefe: false,
+      inimigoCores: { topo: "#fb923c", frente: "#dc2626", lado: "#7f1d1d" },
+      tipoDesafio: "Condicional Simples (SE... ENTÃO)",
+      pergunta: "SE o invasor é do elemento FOGO, ENTÃO qual guardião causa dano extra para apagá-lo?",
       corretaId: "agua",
-      explicacaoAcerto: "Isso! Água apaga o Fogo e causa dano crítico na defesa.",
-      explicacaoErro: "Quase! Pela regra elemental, apenas Água tem vantagem direta contra Fogo.",
+      explicacaoAcerto: "Boa! Água tem vantagem elemental direta contra Fogo.",
+      explicacaoErro: "Regra elemental: apenas o elemento Água apaga Fogo com dano crítico.",
     },
     {
       numero: 2,
+      dificuldade: "★☆☆",
       temaClasse: "theme-floresta",
-      bioma: "🌲 Floresta Ancestral",
+      bioma: "🌲 Floresta Ancestral 3D",
+      ceuTopo: "#065f46",
+      ceuBase: "#022c22",
+      chaoCor: "#166534",
+      trilhaCor: "#713f12",
       inimigoNome: "Golem de Musgo",
-      inimigoEmoji: "🌿",
-      tipoDesafio: "Regra SE... ENTÃO",
-      pergunta: "SE o inimigo é feito de PLANTA seca, ENTÃO qual guardião deve entrar na pista?",
+      chefe: false,
+      inimigoCores: { topo: "#86efac", frente: "#15803d", lado: "#052e16" },
+      tipoDesafio: "Condicional Simples (SE... ENTÃO)",
+      pergunta: "SE o inimigo é feito de PLANTA seca, ENTÃO qual guardião deve entrar na torre?",
       corretaId: "fogo",
-      explicacaoAcerto: "Perfeito! Fogo tem vantagem elemental contra Planta.",
-      explicacaoErro: "Atenção à regra: Planta é fraca contra Fogo, não contra outros elementos.",
+      explicacaoAcerto: "Perfeito! Fogo vence Planta e garante a defesa da onda.",
+      explicacaoErro: "Atenção à regra: Planta é fraca contra o elemento Fogo.",
     },
     {
       numero: 3,
+      dificuldade: "★★☆",
       temaClasse: "theme-vulcao",
-      bioma: "🌋 Vulcão Ardente",
-      inimigoNome: "Onda Tóxica",
-      inimigoEmoji: "🌊",
-      tipoDesafio: "Sequência Lógica",
-      pergunta: "Complete o padrão lógico de defesa: Fogo ➔ Água ➔ Planta ➔ Fogo ➔ Água ➔ [ ? ]",
-      corretaId: "planta",
-      explicacaoAcerto: "Muito bem! A sequência repete o ciclo Fogo, Água e Planta.",
-      explicacaoErro: "Observe o ciclo que se repete de 3 em 3: depois de Fogo e Água vem Planta.",
+      bioma: "🌋 Vulcão Ardente 3D",
+      ceuTopo: "#7c2d12",
+      ceuBase: "#450a0a",
+      chaoCor: "#451a03",
+      trilhaCor: "#9a3412",
+      inimigoNome: "Colosso Elétrico",
+      chefe: false,
+      inimigoCores: { topo: "#fef08a", frente: "#ca8a04", lado: "#422006" },
+      tipoDesafio: "Sequência Lógica Cíclica",
+      pergunta: "Complete a sequência de elementos: Água ➔ Fogo ➔ Terra ➔ Água ➔ Fogo ➔ [ ? ]",
+      corretaId: "terra",
+      explicacaoAcerto: "Acertou! O ciclo repete Água, Fogo e Terra a cada 3 passos.",
+      explicacaoErro: "Observe o padrão de 3 elementos: depois de Água e Fogo vem Terra.",
     },
     {
       numero: 4,
+      dificuldade: "★★☆",
       temaClasse: "theme-vulcao",
-      bioma: "🌋 Vulcão Ardente",
-      inimigoNome: "Titã de Magma",
-      inimigoEmoji: "🌋",
-      tipoDesafio: "Condição Composta (E)",
-      pergunta: "SE o invasor vem do Vulcão E solta faíscas de FOGO, ENTÃO qual guardião bloqueia o ataque?",
-      corretaId: "agua",
-      explicacaoAcerto: "Exato! As duas condições apontam para a fraqueza ao elemento Água.",
-      explicacaoErro: "Na condição 'E', as duas pistas confirmam um inimigo de Fogo. Use Água!",
+      bioma: "🌋 Vulcão Ardente 3D",
+      ceuTopo: "#9a3412",
+      ceuBase: "#270606",
+      chaoCor: "#7c2d12",
+      trilhaCor: "#b91c1c",
+      inimigoNome: "Hidra de Magma",
+      chefe: true,
+      inimigoCores: { topo: "#fde047", frente: "#ea580c", lado: "#450a0a" },
+      tipoDesafio: "Operador Lógico E (Conjunção)",
+      pergunta: "SE o Chefe absorve Terra E resiste ao Fogo, ENTÃO qual guardião da natureza vence a Terra?",
+      corretaId: "planta",
+      explicacaoAcerto: "Excelente! Raízes de Planta dominam o elemento Terra.",
+      explicacaoErro: "Para vencer a Terra que o chefe absorveu, precisamos da força da Planta.",
     },
     {
       numero: 5,
+      dificuldade: "★★☆",
       temaClasse: "theme-laboratorio",
-      bioma: "🔬 Laboratório Omi",
-      inimigoNome: "Drone Blindado",
-      inimigoEmoji: "🤖",
-      tipoDesafio: "Regra de Negação (NÃO)",
-      pergunta: "O Drone é imune a Fogo, Água e Planta. SE NÃO é nenhum desses três, ENTÃO qual guardião funciona?",
+      bioma: "🔬 Laboratório Omi 3D",
+      ceuTopo: "#1e3a8a",
+      ceuBase: "#0f172a",
+      chaoCor: "#1e293b",
+      trilhaCor: "#334155",
+      inimigoNome: "Mecha Blindado",
+      chefe: false,
+      inimigoCores: { topo: "#e2e8f0", frente: "#64748b", lado: "#0f172a" },
+      tipoDesafio: "Operador Lógico NÃO (Negação)",
+      pergunta: "O Mecha bloqueia Fogo, Água e Planta. SE NÃO funciona nenhum desses, ENTÃO qual energia entra?",
       corretaId: "raio",
-      explicacaoAcerto: "Boa dedução! Eliminando Fogo, Água e Planta, sobra o ataque de Raio.",
-      explicacaoErro: "Leia a negação: ele é imune a Fogo, Água e Planta. Sobrou apenas Raio!",
+      explicacaoAcerto: "Boa dedução! Eliminando os elementos naturais, o Raio sobrecarrega o Mecha.",
+      explicacaoErro: "Leia a negação: ele bloqueia Fogo, Água e Planta. Use Raio!",
     },
     {
       numero: 6,
+      dificuldade: "★★★",
       temaClasse: "theme-gelo",
-      bioma: "❄️ Geleira Cristalina",
-      inimigoNome: "Sentinela Glacial",
-      inimigoEmoji: "🧊",
-      tipoDesafio: "Sequência Alternada",
-      pergunta: "Descubra o próximo elemento da fila: Raio ➔ Fogo ➔ Raio ➔ Fogo ➔ [ ? ]",
+      bioma: "❄️ Geleira Cristalina 3D",
+      ceuTopo: "#155e75",
+      ceuBase: "#083344",
+      chaoCor: "#0e7490",
+      trilhaCor: "#bae6fd",
+      inimigoNome: "Titã Glacial",
+      chefe: false,
+      inimigoCores: { topo: "#cffafe", frente: "#06b6d4", lado: "#164e63" },
+      tipoDesafio: "Padrão Alternado Duplo",
+      pergunta: "Descubra o próximo da fila lógica: Raio, Raio, Gelo, Gelo, Raio, [ ? ]",
       corretaId: "raio",
-      explicacaoAcerto: "Acertou! A sequência alterna entre Raio e Fogo, então a vez é do Raio.",
-      explicacaoErro: "Note a alternância simples: Raio, Fogo, Raio, Fogo... o próximo é Raio.",
+      explicacaoAcerto: "Isso! Cada elemento aparece em pares: faltava o segundo Raio.",
+      explicacaoErro: "Observe as duplas: dois Raios, dois Gelos, então depois de um Raio vem outro Raio.",
     },
     {
       numero: 7,
+      dificuldade: "★★★",
       temaClasse: "theme-gelo",
-      bioma: "❄️ Geleira Cristalina",
-      inimigoNome: "Hidra Congelada",
-      inimigoEmoji: "🐉",
-      tipoDesafio: "Sequência de Pares",
-      pergunta: "Qual elemento completa o padrão duplo: Água, Água, Planta, Planta, Fogo, [ ? ]",
-      corretaId: "fogo",
-      explicacaoAcerto: "Excelente! Cada elemento aparece duas vezes seguidas na sequência.",
-      explicacaoErro: "Cada elemento está em dupla: duas Águas, duas Plantas, então faltava o segundo Fogo.",
+      bioma: "❄️ Geleira Cristalina 3D",
+      ceuTopo: "#0e7490",
+      ceuBase: "#042f2e",
+      chaoCor: "#155e75",
+      trilhaCor: "#e0f2fe",
+      inimigoNome: "Espectro Nebuloso",
+      chefe: false,
+      inimigoCores: { topo: "#e9d5ff", frente: "#6b21a8", lado: "#1e1b4b" },
+      tipoDesafio: "Dedução por Exclusão",
+      pergunta: "SE o inimigo NÃO é físico (Terra/Planta) E NÃO é térmico (Fogo/Gelo), ENTÃO invoque o mestre das:",
+      corretaId: "sombra",
+      explicacaoAcerto: "Perfeito! Eliminando físico e térmico, resta o elemento Sombra.",
+      explicacaoErro: "Exclua Terra, Planta, Fogo e Gelo. O único elemento oculto restante é Sombra.",
     },
     {
       numero: 8,
+      dificuldade: "★★★",
       temaClasse: "theme-espaco",
-      bioma: "🌌 Dimensão Omi",
-      inimigoNome: "Chefe Supremo Omi",
-      inimigoEmoji: "👾",
-      tipoDesafio: "Desafio Final de Lógica",
-      pergunta: "SE Fogo vence Planta, Água vence Fogo e Raio vence Drone, ENTÃO quem derrota a energia Cósmica do Chefe?",
+      bioma: "🌌 Dimensão Omi 3D",
+      ceuTopo: "#3b0764",
+      ceuBase: "#090d16",
+      chaoCor: "#1e1b4b",
+      trilhaCor: "#4c1d95",
+      inimigoNome: "Imperador Cósmico Omi",
+      chefe: true,
+      inimigoCores: { topo: "#f0abfc", frente: "#be123c", lado: "#2e1065" },
+      tipoDesafio: "Desafio Mítico Final",
+      pergunta: "SE todos os elementos comuns falham contra o Imperador, ENTÃO somente a unidade MÍTICA pode vencer:",
       corretaId: "estrela",
-      explicacaoAcerto: "Vitória épica! O Orbe Cósmico dominou a lógica final e salvou a Base!",
-      explicacaoErro: "O Chefe final exige o poder equivalente de nível Cósmico para neutralizar o ataque.",
+      explicacaoAcerto: "VITÓRIA MÍTICA! Solis Omi liberou o poder supremo e salvou todo o reino!",
+      explicacaoErro: "Para o Chefe Final da Dimensão Omi, você precisa da sua unidade Mítica: Solis Omi!",
     },
   ];
 
-  // Estado atual da partida
+  // Estado da partida
   var estado = {
     ondaAtual: 0,
     vidaBase: 100,
+    gemas: 100,
+    nivelTorre: 1,
     pontos: 0,
     inicioTempo: null,
     timerId: null,
     terminou: false,
     bloqueado: false,
-    equipeIds: ["agua", "fogo"], // Começa com 2 guardiões básicos para já ter escolha na 1ª onda
+    equipeIds: ["agua", "fogo"],
     proximoSorteioId: null,
+    // Estado da cena 3D
+    guardiaoAtivo: null,
+    inimigoX: -180,
+    inimigoAlvoX: -40,
+    inimigoVidaVisual: 1,
+    projetil: null,
+    particulas: [],
+    anguloMundo: 0,
+    menosAnimacao: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   };
 
-  // Referências dos elementos da tela
   var els = {
     wave: document.getElementById("wave"),
     totalWaves: document.getElementById("total-waves"),
     baseHp: document.getElementById("base-hp"),
+    gems: document.getElementById("gems"),
     score: document.getElementById("score"),
     timer: document.getElementById("timer"),
     arena: document.getElementById("arena"),
     biomeBadge: document.getElementById("biome-badge"),
     enemyBadge: document.getElementById("enemy-badge"),
-    enemyEmoji: document.getElementById("enemy-emoji"),
-    enemyName: document.getElementById("enemy-name"),
-    defenderSlot: document.getElementById("defender-slot"),
-    defenderEmoji: document.getElementById("defender-emoji"),
-    defenderName: document.getElementById("defender-name"),
+    canvas3d: document.getElementById("canvas-3d"),
     logicType: document.getElementById("logic-type"),
+    logicHintBadge: document.getElementById("logic-hint-badge"),
     logicPrompt: document.getElementById("logic-prompt"),
     feedback: document.getElementById("feedback"),
+    btnUpgrade: document.getElementById("btn-upgrade"),
     teamCount: document.getElementById("team-count"),
     cardsGrid: document.getElementById("cards-grid"),
     restart: document.getElementById("restart"),
@@ -203,340 +305,195 @@
     playAgain: document.getElementById("play-again"),
   };
 
-  // 1. Contrato com o portal: avisa que o jogo carregou
+  var ctx = els.canvas3d.getContext("2d");
+
+  // 1. Contrato com o portal
   window.parent.postMessage({ type: "vrgame:ready" }, "*");
 
-  function buscarGuardiao(id) {
-    for (var i = 0; i < GUARDIOES_CATALOGO.length; i++) {
-      if (GUARDIOES_CATALOGO[i].id === id) {
-        return GUARDIOES_CATALOGO[i];
-      }
-    }
-    return GUARDIOES_CATALOGO[0];
+  // =========================================================
+  // MOTOR GRÁFICO 3D EM PERSPECTIVA
+  // =========================================================
+  function projetar3D(x, y, z) {
+    var camY = 155;
+    var camZ = 350;
+    var fov = 460;
+
+    var balancoX = estado.menosAnimacao ? 0 : Math.sin(estado.anguloMundo * 0.45) * 10;
+    var rx = x - balancoX;
+    var ry = camY - y;
+    var rz = camZ + z;
+
+    if (rz < 20) rz = 20;
+    var escala = fov / rz;
+    return {
+      x: els.canvas3d.width / 2 + rx * escala,
+      y: els.canvas3d.height * 0.44 + ry * escala,
+      escala: escala,
+    };
   }
 
-  function formatarTempo(ms) {
-    return (ms / 1000).toFixed(1).replace(".", ",") + "s";
-  }
+  function desenharBloco3D(cx, cy, cz, larg, alt, prof, cores) {
+    var hw = larg / 2;
+    var hd = prof / 2;
 
-  function iniciarCronometro() {
-    if (estado.inicioTempo) return;
-    estado.inicioTempo = Date.now();
-    estado.timerId = window.setInterval(function () {
-      els.timer.textContent = formatarTempo(Date.now() - estado.inicioTempo);
-    }, 100);
-  }
+    var p = {
+      tfl: projetar3D(cx - hw, cy + alt, cz - hd),
+      tfr: projetar3D(cx + hw, cy + alt, cz - hd),
+      tbl: projetar3D(cx - hw, cy + alt, cz + hd),
+      tbr: projetar3D(cx + hw, cy + alt, cz + hd),
+      bfl: projetar3D(cx - hw, cy, cz - hd),
+      bfr: projetar3D(cx + hw, cy, cz - hd),
+      bbl: projetar3D(cx - hw, cy, cz + hd),
+      bbr: projetar3D(cx + hw, cy, cz + hd),
+    };
 
-  function pararCronometro() {
-    if (estado.timerId) {
-      window.clearInterval(estado.timerId);
-      estado.timerId = null;
-    }
-  }
-
-  function atualizarHud() {
-    els.wave.textContent = String(Math.min(estado.ondaAtual + 1, ONDAS.length));
-    els.totalWaves.textContent = String(ONDAS.length);
-    els.baseHp.textContent = String(estado.vidaBase);
-    els.score.textContent = String(estado.pontos);
-    els.teamCount.textContent = estado.equipeIds.length + "/" + GUARDIOES_CATALOGO.length + " Guardiões";
-  }
-
-  function desenharEquipe() {
-    els.cardsGrid.innerHTML = "";
-
-    for (var i = 0; i < estado.equipeIds.length; i++) {
-      var g = buscarGuardiao(estado.equipeIds[i]);
-      var botao = document.createElement("button");
-      botao.type = "button";
-      botao.className = "guardian-card";
-      botao.disabled = estado.bloqueado || estado.terminou;
-      botao.setAttribute("aria-label", "Posicionar " + g.nome + " (" + g.elemento + ")");
-
-      botao.innerHTML =
-        '<div class="card-top">' +
-        '<span class="card-emoji">' + g.emoji + "</span>" +
-        '<span class="rarity-tag rarity-' + g.raridade + '">' + g.raridade + "</span>" +
-        "</div>" +
-        '<div class="card-name">' + g.nome + " (" + g.elemento + ")</div>" +
-        '<div class="card-skill">' + g.habilidade + "</div>";
-
-      (function (guardiaoEscolhido) {
-        botao.addEventListener("click", function () {
-          jogarTurno(guardiaoEscolhido);
-        });
-      })(g);
-
-      els.cardsGrid.appendChild(botao);
-    }
-  }
-
-  function carregarOnda() {
-    var onda = ONDAS[estado.ondaAtual];
-    estado.bloqueado = false;
-
-    // Garante que o guardião necessário para a onda esteja na equipe do jogador
-    if (estado.equipeIds.indexOf(onda.corretaId) === -1) {
-      estado.equipeIds.push(onda.corretaId);
-    }
-
-    // Troca o tema visual da arena conforme a fase
-    els.arena.className = "arena " + onda.temaClasse;
-    els.biomeBadge.textContent = onda.bioma;
-    els.enemyBadge.textContent = "Invasor: " + onda.inimigoNome + " " + onda.inimigoEmoji;
-    els.enemyEmoji.textContent = onda.inimigoEmoji;
-    els.enemyName.textContent = onda.inimigoNome;
-
-    // Reseta o espaço do defensor na pista
-    els.defenderSlot.classList.remove("active");
-    els.defenderEmoji.textContent = "🛡️";
-    els.defenderName.textContent = "Escolha abaixo";
-
-    // Preenche o desafio lógico
-    els.logicType.textContent = onda.tipoDesafio;
-    els.logicPrompt.textContent = onda.pergunta;
-
-    els.feedback.hidden = true;
-    els.feedback.className = "feedback";
-
-    atualizarHud();
-    desenharEquipe();
-    reportarAltura();
-  }
-
-  function mostrarFeedback(acertou, texto) {
-    els.feedback.hidden = false;
-    els.feedback.className = "feedback " + (acertou ? "is-correct" : "is-wrong");
-    els.feedback.textContent = (acertou ? "✅ " : "❌ ") + texto;
-    reportarAltura();
-  }
-
-  function jogarTurno(guardiao) {
-    if (estado.bloqueado || estado.terminou) return;
-    iniciarCronometro();
-
-    var onda = ONDAS[estado.ondaAtual];
-    estado.bloqueado = true;
-    desenharEquipe();
-
-    // Mostra o guardião posicionado na pista
-    els.defenderSlot.classList.add("active");
-    els.defenderEmoji.textContent = guardiao.emoji;
-    els.defenderName.textContent = guardiao.nome;
-
-    if (guardiao.id === onda.corretaId) {
-      // Acertou a lógica da onda
-      estado.pontos += guardiao.bonusPontos;
-      if (guardiao.curaBase) {
-        estado.vidaBase = Math.min(100, estado.vidaBase + guardiao.curaBase);
-      }
-      atualizarHud();
-      mostrarFeedback(true, onda.explicacaoAcerto + " (+" + guardiao.bonusPontos + " pts)");
-
-      window.setTimeout(function () {
-        avancarDepoisDaOnda();
-      }, 1400);
+    // Face lateral
+    if (cx < 0) {
+      ctx.fillStyle = cores.lado;
+      ctx.beginPath();
+      ctx.moveTo(p.tfr.x, p.tfr.y);
+      ctx.lineTo(p.tbr.x, p.tbr.y);
+      ctx.lineTo(p.bbr.x, p.bbr.y);
+      ctx.lineTo(p.bfr.x, p.bfr.y);
+      ctx.closePath();
+      ctx.fill();
     } else {
-      // Errou a lógica: inimigo ataca a base
-      estado.vidaBase = Math.max(0, estado.vidaBase - 35);
-      atualizarHud();
-      mostrarFeedback(false, onda.explicacaoErro + " (-35% de vida na Base)");
+      ctx.fillStyle = cores.lado;
+      ctx.beginPath();
+      ctx.moveTo(p.tfl.x, p.tfl.y);
+      ctx.lineTo(p.tbl.x, p.tbl.y);
+      ctx.lineTo(p.bbl.x, p.bbl.y);
+      ctx.lineTo(p.bfl.x, p.bfl.y);
+      ctx.closePath();
+      ctx.fill();
+    }
 
-      if (estado.vidaBase <= 0) {
-        window.setTimeout(function () {
-          finalizarJogo(false);
-        }, 1400);
-      } else {
-        // Permite tentar novamente na mesma onda após ler a explicação
-        window.setTimeout(function () {
-          estado.bloqueado = false;
-          els.defenderSlot.classList.remove("active");
-          els.defenderEmoji.textContent = "🛡️";
-          els.defenderName.textContent = "Tente de novo";
-          desenharEquipe();
-        }, 1600);
-      }
+    // Face frontal
+    ctx.fillStyle = cores.frente;
+    ctx.beginPath();
+    ctx.moveTo(p.tfl.x, p.tfl.y);
+    ctx.lineTo(p.tfr.x, p.tfr.y);
+    ctx.lineTo(p.bfr.x, p.bfr.y);
+    ctx.lineTo(p.bfl.x, p.bfl.y);
+    ctx.closePath();
+    ctx.fill();
+
+    // Face superior
+    ctx.fillStyle = cores.topo;
+    ctx.beginPath();
+    ctx.moveTo(p.tbl.x, p.tbl.y);
+    ctx.lineTo(p.tbr.x, p.tbr.y);
+    ctx.lineTo(p.tfr.x, p.tfr.y);
+    ctx.lineTo(p.tfl.x, p.tfl.y);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function desenharSombra3D(cx, cz, raio) {
+    var centro = projetar3D(cx, 0, cz);
+    ctx.fillStyle = "rgba(0, 0, 0, 0.38)";
+    ctx.beginPath();
+    ctx.ellipse(centro.x, centro.y, raio * centro.escala, raio * 0.42 * centro.escala, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function criarExplosaoParticulas(x, y, z, cor) {
+    if (estado.menosAnimacao) return;
+    for (var i = 0; i < 16; i++) {
+      estado.particulas.push({
+        x: x,
+        y: y,
+        z: z,
+        vx: (Math.random() - 0.5) * 9,
+        vy: Math.random() * 7 + 2,
+        vz: (Math.random() - 0.5) * 9,
+        vida: 1,
+        cor: cor,
+      });
     }
   }
 
-  function avancarDepoisDaOnda() {
-    var proximaIndex = estado.ondaAtual + 1;
+  function desenharPersonagemGuardiao3D(x, z, guardiao, flutuacao) {
+    var escalaNv = 1 + (estado.nivelTorre - 1) * 0.14;
+    desenharSombra3D(x, z, 32 * escalaNv);
+    var c = guardiao.cores3d;
 
-    // Se venceu a última onda (8), encerra com vitória
-    if (proximaIndex >= ONDAS.length) {
-      finalizarJogo(true);
-      return;
-    }
+    // Pedestal da torre 3D (muda de cor conforme o nível da torre!)
+    var corPedestal =
+      estado.nivelTorre === 3
+        ? { topo: "#fde047", frente: "#d97706", lado: "#78350f" }
+        : estado.nivelTorre === 2
+        ? { topo: "#93c5fd", frente: "#2563eb", lado: "#1e3a8a" }
+        : { topo: "#94a3b8", frente: "#475569", lado: "#1e293b" };
 
-    // Verifica se há um novo guardião para desbloquear no portal de sorteio
-    var proximaOnda = ONDAS[proximaIndex];
-    var idParaSortear = null;
+    desenharBloco3D(x, 0, z, 52 * escalaNv, 14, 52 * escalaNv, corPedestal);
 
-    if (estado.equipeIds.indexOf(proximaOnda.corretaId) === -1) {
-      idParaSortear = proximaOnda.corretaId;
+    // Aura circular no chão estilo ASTD
+    var centroAura = projetar3D(x, 2, z);
+    ctx.strokeStyle = c.aura;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.ellipse(centroAura.x, centroAura.y, 44 * escalaNv * centroAura.escala, 18 * escalaNv * centroAura.escala, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    var yBase = 14 + flutuacao;
+
+    // Capa ou Asas 3D nas costas
+    if (guardiao.arma === "asas") {
+      desenharBloco3D(x - 24, yBase + 16, z + 12, 16, 28, 6, { topo: "#ffffff", frente: c.aura, lado: c.frente });
+      desenharBloco3D(x + 24, yBase + 16, z + 12, 16, 28, 6, { topo: "#ffffff", frente: c.aura, lado: c.frente });
     } else {
-      // Procura qualquer guardião ainda não desbloqueado
-      for (var i = 0; i < GUARDIOES_CATALOGO.length; i++) {
-        if (estado.equipeIds.indexOf(GUARDIOES_CATALOGO[i].id) === -1) {
-          idParaSortear = GUARDIOES_CATALOGO[i].id;
-          break;
-        }
-      }
+      desenharBloco3D(x, yBase + 4, z + 12, 26, 28, 6, { topo: c.frente, frente: c.capa, lado: c.lado });
     }
 
-    if (idParaSortear) {
-      abrirModalSorteio(idParaSortear);
+    // Tronco / Armadura 3D
+    desenharBloco3D(x, yBase, z, 30 * escalaNv, 32 * escalaNv, 24, c);
+
+    // Ombreiras 3D
+    desenharBloco3D(x - 19 * escalaNv, yBase + 20 * escalaNv, z, 11, 12, 18, c);
+    desenharBloco3D(x + 19 * escalaNv, yBase + 20 * escalaNv, z, 11, 12, 18, c);
+
+    // Arma 3D exclusiva na mão esquerda (voltada para o inimigo)
+    var xArma = x - 24 * escalaNv;
+    if (guardiao.arma === "espada" || guardiao.arma === "lanca") {
+      desenharBloco3D(xArma, yBase + 14, z - 6, 6, 42 * escalaNv, 6, { topo: "#ffffff", frente: c.aura, lado: c.topo });
+    } else if (guardiao.arma === "escudo") {
+      desenharBloco3D(xArma, yBase + 10, z - 8, 8, 26 * escalaNv, 22, { topo: c.topo, frente: c.frente, lado: c.lado });
     } else {
-      estado.ondaAtual = proximaIndex;
-      carregarOnda();
+      // Cajado ou Tridente
+      desenharBloco3D(xArma, yBase + 6, z - 6, 5, 44 * escalaNv, 5, { topo: "#fde68a", frente: "#92400e", lado: "#451a03" });
+      desenharBloco3D(xArma, yBase + 48 * escalaNv, z - 6, 12, 12, 12, { topo: "#ffffff", frente: c.aura, lado: c.frente });
     }
+
+    // Cabeça / Elmo 3D
+    desenharBloco3D(x, yBase + 32 * escalaNv, z, 22 * escalaNv, 20 * escalaNv, 22, { topo: "#ffffff", frente: c.topo, lado: c.frente });
+
+    // Cristal elemental flutuando acima
+    desenharBloco3D(x, yBase + 60 * escalaNv + flutuacao, z, 10, 10, 10, { topo: "#ffffff", frente: c.aura, lado: c.frente });
+
+    // Nome e Nível da Torre
+    var topoLabel = projetar3D(x, yBase + 80 * escalaNv, z);
+    ctx.font = "bold 12px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(guardiao.nome + " [Nv." + estado.nivelTorre + "]", topoLabel.x, topoLabel.y);
   }
 
-  function abrirModalSorteio(idGuardiao) {
-    estado.proximoSorteioId = idGuardiao;
-    els.summonOrb.textContent = "💎";
-    els.summonStatus.textContent = "Cristal carregado! Clique para invocar.";
-    els.btnSummon.hidden = false;
-    els.btnSummon.disabled = false;
-    els.btnNextWave.hidden = true;
-    els.summonModal.hidden = false;
-  }
+  function desenharInvasor3D(x, z, onda, passo) {
+    var escalaChefe = onda.chefe ? 1.38 : 1;
+    desenharSombra3D(x, z, 28 * escalaChefe);
+    var c = onda.inimigoCores;
+    var pulo = Math.abs(Math.sin(passo)) * 6;
 
-  function executarSorteio() {
-    els.btnSummon.disabled = true;
-    els.summonStatus.textContent = "Invocando guardião no portal...";
+    // Pernas 3D
+    desenharBloco3D(x - 10 * escalaChefe, 0, z - 4, 10 * escalaChefe, 12 + pulo * 0.4, 10, { topo: c.frente, frente: c.lado, lado: "#0f172a" });
+    desenharBloco3D(x + 10 * escalaChefe, 0, z + 4, 10 * escalaChefe, 12 + (6 - pulo) * 0.4, 10, { topo: c.frente, frente: c.lado, lado: "#0f172a" });
 
-    var passos = 0;
-    var roleta = window.setInterval(function () {
-      var aleatorio = GUARDIOES_CATALOGO[passos % GUARDIOES_CATALOGO.length];
-      els.summonOrb.textContent = aleatorio.emoji;
-      passos++;
+    // Tronco 3D
+    desenharBloco3D(x, 12 + pulo, z, 36 * escalaChefe, 32 * escalaChefe, 30 * escalaChefe, c);
 
-      if (passos >= 8) {
-        window.clearInterval(roleta);
-        var ganho = buscarGuardiao(estado.proximoSorteioId);
-        if (estado.equipeIds.indexOf(ganho.id) === -1) {
-          estado.equipeIds.push(ganho.id);
-        }
+    // Chifres ou Coroa de Chefe
+    desenharBloco3D(x - 14 * escalaChefe, 44 * escalaChefe + pulo, z, 7, 13 * escalaChefe, 7, { topo: "#fef08a", frente: "#f59e0b", lado: "#b45309" });
+    desenharBloco3D(x + 14 * escalaChefe, 44 * escalaChefe + pulo, z, 7, 13 * escalaChefe, 7, { topo: "#fef08a", frente: "#f59e0b", lado: "#b45309" });
 
-        els.summonOrb.textContent = ganho.emoji;
-        els.summonStatus.textContent =
-          "[" + ganho.raridade.toUpperCase() + "] " + ganho.nome + " (" + ganho.elemento + ") entrou para sua equipe!";
-        els.btnSummon.hidden = true;
-        els.btnNextWave.hidden = false;
-        atualizarHud();
-      }
-    }, 90);
-  }
-
-  function finalizarJogo(venceu) {
-    estado.terminou = true;
-    pararCronometro();
-
-    var tempoMs = estado.inicioTempo ? Date.now() - estado.inicioTempo : 0;
-    var pontuacaoMaxima = 1200;
-
-    els.resultIcon.textContent = venceu ? "🏆" : "💥";
-    els.resultTitle.textContent = venceu ? "Base Protegida!" : "A Base Caiu!";
-    els.resultText.textContent = venceu
-      ? "Parabéns! Você venceu as 8 ondas de lógica com " +
-        estado.pontos +
-        " pontos em " +
-        formatarTempo(tempoMs) +
-        "."
-      : "Os invasores romperam as defesas na onda " +
-        (estado.ondaAtual + 1) +
-        ". Você fez " +
-        estado.pontos +
-        " pontos. Tente novamente!";
-
-    els.result.hidden = false;
-
-    // 2. Contrato com o portal: envia o resultado final
-    window.parent.postMessage(
-      {
-        type: "vrgame:finish",
-        score: estado.pontos,
-        maxScore: pontuacaoMaxima,
-        timeMs: tempoMs,
-        detail: { jogo: "personagens-omi-tower-defense" },
-      },
-      "*"
-    );
-  }
-
-  function reiniciarJogo() {
-    pararCronometro();
-    estado.ondaAtual = 0;
-    estado.vidaBase = 100;
-    estado.pontos = 0;
-    estado.inicioTempo = null;
-    estado.terminou = false;
-    estado.bloqueado = false;
-    estado.equipeIds = ["agua", "fogo"];
-    estado.proximoSorteioId = null;
-
-    els.timer.textContent = "0,0s";
-    els.result.hidden = true;
-    els.summonModal.hidden = true;
-    carregarOnda();
-  }
-
-  // 3. Contrato com o portal: tema claro/escuro e tela cheia
-  function aplicarTema(tema) {
-    if (tema === "dark" || tema === "light") {
-      document.documentElement.dataset.theme = tema;
-    }
-  }
-
-  function temaPreferido() {
-    try {
-      var daUrl = new URLSearchParams(window.location.search).get("theme");
-      if (daUrl === "dark" || daUrl === "light") return daUrl;
-    } catch (erro) {}
-
-    try {
-      var salvo = window.localStorage.getItem("theme");
-      if (salvo === "dark" || salvo === "light") return salvo;
-    } catch (erro) {}
-
-    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-  }
-
-  var ultimaAltura = 0;
-  function reportarAltura() {
-    var altura = Math.ceil(document.body.getBoundingClientRect().height);
-    if (Math.abs(altura - ultimaAltura) < 4) return;
-    ultimaAltura = altura;
-    window.parent.postMessage({ type: "vrgame:resize", height: altura }, "*");
-  }
-
-  window.addEventListener("message", function (event) {
-    if (!event.data) return;
-    if (event.data.type === "vrgame:theme") {
-      aplicarTema(event.data.theme);
-    }
-    if (event.data.type === "vrgame:fullscreen") {
-      document.documentElement.classList.toggle("is-fullscreen", Boolean(event.data.fullscreen));
-    }
-  });
-
-  // Eventos dos botões
-  els.btnSummon.addEventListener("click", executarSorteio);
-  els.btnNextWave.addEventListener("click", function () {
-    els.summonModal.hidden = true;
-    estado.ondaAtual += 1;
-    carregarOnda();
-  });
-  els.restart.addEventListener("click", reiniciarJogo);
-  els.playAgain.addEventListener("click", reiniciarJogo);
-
-  aplicarTema(temaPreferido());
-  window.addEventListener("resize", reportarAltura);
-  if ("ResizeObserver" in window) {
-    new ResizeObserver(reportarAltura).observe(document.body);
-  }
-
-  // Inicia a primeira onda
-  carregarOnda();
-})();
+    // Olhos brilh

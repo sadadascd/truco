@@ -11,20 +11,21 @@
     <div class="app">
       <header class="top">
         <div>
-          <span class="kicker">Pensamento Lógico • 9º Ano • Edição 3D</span>
+          <span class="kicker">Pensamento Lógico • 9º Ano • Edição Deluxe 3D</span>
           <h1 id="title">Personagens: Omi Tower Defense (POTW)</h1>
-          <p class="subtitle">Resolva a regra lógica e invoque guardiões 3D para defender a torre!</p>
+          <p class="subtitle">Resolva a lógica, invoque guardiões no Banner 3D e evolua suas torres!</p>
         </div>
         <button id="restart" class="btn" type="button">Reiniciar</button>
       </header>
 
       <main>
-        <!-- Painel de informações da partida -->
+        <!-- Painel de status estilo Tower Defense -->
         <div class="hud" role="status" aria-live="polite">
-          <span class="pill">Onda: <strong id="wave">1</strong>/<span id="total-waves">8</span></span>
-          <span class="pill">Base: <strong id="base-hp">100</strong>%</span>
-          <span class="pill">Pontos: <strong id="score">0</strong></span>
-          <span class="pill">Tempo: <strong id="timer">0,0s</strong></span>
+          <span class="pill">🌊 Onda: <strong id="wave">1</strong>/<span id="total-waves">8</span></span>
+          <span class="pill">🏰 Base: <strong id="base-hp">100</strong>%</span>
+          <span class="pill">💎 Gemas: <strong id="gems">100</strong></span>
+          <span class="pill">⭐ Pontos: <strong id="score">0</strong></span>
+          <span class="pill">⏱️ Tempo: <strong id="timer">0,0s</strong></span>
         </div>
 
         <!-- Arena 3D -->
@@ -34,14 +35,17 @@
             <span id="enemy-badge" class="enemy-badge">Invasor: Chama Rubra</span>
           </div>
 
-          <!-- Palco 3D renderizado em Canvas -->
+          <!-- Palco 3D renderizado em Canvas HD -->
           <div class="viewport-3d">
-            <canvas id="canvas-3d" width="760" height="260" aria-label="Cenário 3D do Tower Defense"></canvas>
+            <canvas id="canvas-3d" width="800" height="290" aria-label="Cenário 3D do Tower Defense"></canvas>
           </div>
 
           <!-- Desafio lógico da onda -->
           <div class="logic-box">
-            <span id="logic-type" class="logic-tag">Regra SE... ENTÃO</span>
+            <div class="logic-top-row">
+              <span id="logic-type" class="logic-tag">Regra SE... ENTÃO</span>
+              <span id="logic-hint-badge" class="logic-subtag">Dificuldade: ★☆☆</span>
+            </div>
             <p id="logic-prompt" class="logic-prompt">Carregando desafio...</p>
           </div>
         </section>
@@ -49,30 +53,41 @@
         <!-- Retorno educativo imediato -->
         <div id="feedback" class="feedback" role="status" aria-live="polite" hidden></div>
 
-        <!-- Equipe de guardiões do jogador -->
+        <!-- Equipe de guardiões do jogador + Botão de Upgrade -->
         <section class="deck-section" aria-label="Seus Guardiões">
           <div class="deck-header">
-            <h2 class="section-title">Escolha o Guardião 3D para Defender:</h2>
-            <span id="team-count" class="team-count">2/5 Guardiões</span>
+            <h2 class="section-title">Equipe de Defesa (Clique para invocar na Torre):</h2>
+            <div class="deck-actions">
+              <button id="btn-upgrade" class="btn btn-upgrade" type="button" title="Evolui o poder e o visual 3D das torres">
+                ⬆️ Evoluir Torres (50 💎)
+              </button>
+              <span id="team-count" class="team-count">2/8</span>
+            </div>
           </div>
           <div id="cards-grid" class="cards-grid"></div>
         </section>
       </main>
     </div>
 
-    <!-- Modal de Sorteio (Summon) entre ondas -->
+    <!-- Modal de Banner / Sorteio (Summon) -->
     <div id="summon-modal" class="overlay" hidden>
       <div class="modal summon-card" role="dialog" aria-modal="true" aria-labelledby="summon-title">
-        <span class="kicker">Onda Concluída!</span>
-        <h2 id="summon-title">Portal de Sorteio 3D</h2>
-        <p class="modal-desc">Você ganhou um cristal de invocação! Clique abaixo para sortear um novo guardião.</p>
-        
-        <div id="summon-reveal" class="summon-reveal">
-          <div class="crystal-orb" id="summon-orb">💎</div>
-          <p id="summon-status" class="summon-status">Pronto para sortear!</p>
+        <span class="kicker">Onda Vencida • Banner Omi</span>
+        <h2 id="summon-title">Portal de Invocação 3D</h2>
+        <div class="banner-rates" aria-label="Taxas de raridade">
+          <span class="rate-chip rarity-Comum">Comum 40%</span>
+          <span class="rate-chip rarity-Raro">Raro 30%</span>
+          <span class="rate-chip rarity-Epico">Épico 18%</span>
+          <span class="rate-chip rarity-Lendario">Lendário 9%</span>
+          <span class="rate-chip rarity-Mitico">Mítico 3%</span>
         </div>
 
-        <button id="btn-summon" class="btn btn-primary full" type="button">✨ Sortear Guardião</button>
+        <div id="summon-reveal" class="summon-reveal">
+          <div class="crystal-orb" id="summon-orb">💎</div>
+          <p id="summon-status" class="summon-status">Cristal carregado! Clique para sortear um guardião.</p>
+        </div>
+
+        <button id="btn-summon" class="btn btn-primary full" type="button">✨ Invocar Guardião (Grátis)</button>
         <button id="btn-next-wave" class="btn btn-success full" type="button" hidden>Próxima Onda ➔</button>
       </div>
     </div>
