@@ -496,4 +496,497 @@
     desenharBloco3D(x - 14 * escalaChefe, 44 * escalaChefe + pulo, z, 7, 13 * escalaChefe, 7, { topo: "#fef08a", frente: "#f59e0b", lado: "#b45309" });
     desenharBloco3D(x + 14 * escalaChefe, 44 * escalaChefe + pulo, z, 7, 13 * escalaChefe, 7, { topo: "#fef08a", frente: "#f59e0b", lado: "#b45309" });
 
-    // Olhos brilh
+    // Olhos brilhantes
+    var olhoEsq = projetar3D(x - 8 * escalaChefe, 30 * escalaChefe + pulo, z - 16 * escalaChefe);
+    var olhoDir = projetar3D(x + 8 * escalaChefe, 30 * escalaChefe + pulo, z - 16 * escalaChefe);
+    ctx.fillStyle = "#fef08a";
+    ctx.fillRect(olhoEsq.x - 3, olhoEsq.y - 3, 6, 5);
+    ctx.fillRect(olhoDir.x - 3, olhoDir.y - 3, 6, 5);
+
+    // Barra de vida 3D acima do invasor
+    var topoLabel = projetar3D(x, 66 * escalaChefe + pulo, z);
+    ctx.fillStyle = "rgba(15, 23, 42, 0.8)";
+    ctx.fillRect(topoLabel.x - 34, topoLabel.y - 18, 68, 7);
+    ctx.fillStyle = estado.inimigoVidaVisual > 0.3 ? "#ef4444" : "#f59e0b";
+    ctx.fillRect(topoLabel.x - 33, topoLabel.y - 17, 66 * estado.inimigoVidaVisual, 5);
+
+    ctx.font = "bold 12px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillStyle = onda.chefe ? "#fde047" : "#fca5a5";
+    ctx.fillText((onda.chefe ? "👑 " : "") + onda.inimigoNome, topoLabel.x, topoLabel.y - 23);
+  }
+
+  function renderizarCena3D() {
+    var w = els.canvas3d.width;
+    var h = els.canvas3d.height;
+    var onda = ONDAS[estado.ondaAtual];
+
+    if (!estado.menosAnimacao) {
+      estado.anguloMundo += 0.04;
+    }
+
+    if (estado.inimigoX < estado.inimigoAlvoX) {
+      estado.inimigoX += 3.6;
+    }
+
+    // 1. Céu do bioma
+    var gradCeu = ctx.createLinearGradient(0, 0, 0, h);
+    gradCeu.addColorStop(0, onda.ceuTopo);
+    gradCeu.addColorStop(1, onda.ceuBase);
+    ctx.fillStyle = gradCeu;
+    ctx.fillRect(0, 0, w, h);
+
+    // 2. Chão 3D
+    var c1 = projetar3D(-360, 0, 130);
+    var c2 = projetar3D(360, 0, 130);
+    var c3 = projetar3D(410, 0, -95);
+    var c4 = projetar3D(-410, 0, -95);
+    ctx.fillStyle = onda.chaoCor;
+    ctx.beginPath();
+    ctx.moveTo(c1.x, c1.y);
+    ctx.lineTo(c2.x, c2.y);
+    ctx.lineTo(c3.x, c3.y);
+    ctx.lineTo(c4.x, c4.y);
+    ctx.closePath();
+    ctx.fill();
+
+    // 3. Trilha 3D
+    var t1 = projetar3D(-260, 1, 30);
+    var t2 = projetar3D(260, 1, 30);
+    var t3 = projetar3D(280, 1, -30);
+    var t4 = projetar3D(-280, 1, -30);
+    ctx.fillStyle = onda.trilhaCor;
+    ctx.beginPath();
+    ctx.moveTo(t1.x, t1.y);
+    ctx.lineTo(t2.x, t2.y);
+    ctx.lineTo(t3.x, t3.y);
+    ctx.lineTo(t4.x, t4.y);
+    ctx.closePath();
+    ctx.fill();
+
+    // 4. Portal 3D (esquerda)
+    desenharBloco3D(-230, 0, 0, 26, 72, 54, { topo: "#c084fc", frente: "#7e22ce", lado: "#3b0764" });
+    desenharBloco3D(-225, 8, 0, 12, 56, 36, { topo: "#38bdf8", frente: "#0284c7", lado: "#1e3a8a" });
+
+    // 5. Base 3D (direita)
+    desenharBloco3D(230, 0, 0, 58, 66, 58, { topo: "#e2e8f0", frente: "#94a3b8", lado: "#475569" });
+    desenharBloco3D(230, 66, 0, 38, 28, 38, { topo: "#60a5fa", frente: "#2563eb", lado: "#1e3a8a" });
+    var baseLabel = projetar3D(230, 104, 0);
+    ctx.font = "bold 12px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText("BASE " + estado.vidaBase + "%", baseLabel.x, baseLabel.y);
+
+    // 6. Invasor 3D
+    if (estado.inimigoVidaVisual > 0) {
+      desenharInvasor3D(estado.inimigoX, 0, onda, estado.anguloMundo * 1.8);
+    }
+
+    // 7. Guardião 3D na Torre
+    var flutua = estado.menosAnimacao ? 0 : Math.sin(estado.anguloMundo * 1.4) * 3;
+    if (estado.guardiaoAtivo) {
+      desenharPersonagemGuardiao3D(90, 0, estado.guardiaoAtivo, flutua);
+    } else {
+      desenharBloco3D(90, 0, 0, 48, 10, 48, { topo: "#cbd5e1", frente: "#64748b", lado: "#334155" });
+      var slotLabel = projetar3D(90, 22, 0);
+      ctx.font = "bold 11px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#e2e8f0";
+      ctx.fillText("Torre Nv." + estado.nivelTorre, slotLabel.x, slotLabel.y);
+    }
+
+    // 8. Projétil 3D
+    if (estado.projetil) {
+      estado.projetil.progresso += 0.085;
+      var px = 90 + (estado.inimigoX - 90) * estado.projetil.progresso;
+      desenharBloco3D(px, 38, 0, 20, 20, 20, {
+        topo: "#ffffff",
+        frente: estado.projetil.cor,
+        lado: estado.projetil.cor,
+      });
+      if (estado.projetil.progresso >= 1) {
+        criarExplosaoParticulas(estado.inimigoX, 34, 0, estado.projetil.cor);
+        estado.inimigoVidaVisual = 0;
+        estado.projetil = null;
+      }
+    }
+
+    // 9. Partículas 3D de impacto
+    for (var i = estado.particulas.length - 1; i >= 0; i--) {
+      var pt = estado.particulas[i];
+      pt.x += pt.vx;
+      pt.y += pt.vy;
+      pt.z += pt.vz;
+      pt.vy -= 0.45;
+      pt.vida -= 0.04;
+      if (pt.vida <= 0) {
+        estado.particulas.splice(i, 1);
+      } else {
+        var posPt = projetar3D(pt.x, Math.max(0, pt.y), pt.z);
+        ctx.fillStyle = pt.cor;
+        ctx.fillRect(posPt.x - 3, posPt.y - 3, 6, 6);
+      }
+    }
+
+    window.requestAnimationFrame(renderizarCena3D);
+  }
+
+  // =========================================================
+  // LÓGICA DO JOGO, UPGRADES E BANNER
+  // =========================================================
+  function buscarGuardiao(id) {
+    for (var i = 0; i < GUARDIOES_CATALOGO.length; i++) {
+      if (GUARDIOES_CATALOGO[i].id === id) {
+        return GUARDIOES_CATALOGO[i];
+      }
+    }
+    return GUARDIOES_CATALOGO[0];
+  }
+
+  function formatarTempo(ms) {
+    return (ms / 1000).toFixed(1).replace(".", ",") + "s";
+  }
+
+  function iniciarCronometro() {
+    if (estado.inicioTempo) return;
+    estado.inicioTempo = Date.now();
+    estado.timerId = window.setInterval(function () {
+      els.timer.textContent = formatarTempo(Date.now() - estado.inicioTempo);
+    }, 100);
+  }
+
+  function pararCronometro() {
+    if (estado.timerId) {
+      window.clearInterval(estado.timerId);
+      estado.timerId = null;
+    }
+  }
+
+  function atualizarHud() {
+    els.wave.textContent = String(Math.min(estado.ondaAtual + 1, ONDAS.length));
+    els.totalWaves.textContent = String(ONDAS.length);
+    els.baseHp.textContent = String(estado.vidaBase);
+    els.gems.textContent = String(estado.gemas);
+    els.score.textContent = String(estado.pontos);
+    els.teamCount.textContent = estado.equipeIds.length + "/" + GUARDIOES_CATALOGO.length;
+
+    if (estado.nivelTorre >= 3) {
+      els.btnUpgrade.textContent = "⭐ Torre Nível Máx (3)";
+      els.btnUpgrade.disabled = true;
+    } else {
+      var custo = estado.nivelTorre * 50;
+      els.btnUpgrade.textContent = "⬆️ Evoluir Torres (" + custo + " 💎)";
+      els.btnUpgrade.disabled = estado.gemas < custo || estado.terminou;
+    }
+  }
+
+  function desenharEquipe() {
+    els.cardsGrid.innerHTML = "";
+
+    for (var i = 0; i < estado.equipeIds.length; i++) {
+      var g = buscarGuardiao(estado.equipeIds[i]);
+      var botao = document.createElement("button");
+      botao.type = "button";
+      botao.className = "guardian-card";
+      botao.disabled = estado.bloqueado || estado.terminou;
+      botao.setAttribute("aria-label", "Posicionar " + g.nome + " (" + g.elemento + ")");
+
+      botao.innerHTML =
+        '<div class="card-top">' +
+        '<span class="card-cube-badge" style="background:' + g.cores3d.frente + '">' + g.emoji + "</span>" +
+        '<span class="rarity-tag rarity-' + g.raridade + '">' + g.raridade + "</span>" +
+        "</div>" +
+        '<div class="card-name">' + g.nome + "</div>" +
+        '<div class="card-element">Elemento: ' + g.elemento + "</div>" +
+        '<div class="card-skill">' + g.habilidade + "</div>";
+
+      (function (guardiaoEscolhido) {
+        botao.addEventListener("click", function () {
+          jogarTurno(guardiaoEscolhido);
+        });
+      })(g);
+
+      els.cardsGrid.appendChild(botao);
+    }
+  }
+
+  function carregarOnda() {
+    var onda = ONDAS[estado.ondaAtual];
+    estado.bloqueado = false;
+    estado.guardiaoAtivo = null;
+    estado.inimigoX = -180;
+    estado.inimigoAlvoX = -40;
+    estado.inimigoVidaVisual = 1;
+    estado.projetil = null;
+
+    if (estado.equipeIds.indexOf(onda.corretaId) === -1) {
+      estado.equipeIds.push(onda.corretaId);
+    }
+
+    els.arena.className = "arena " + onda.temaClasse;
+    els.biomeBadge.textContent = onda.bioma;
+    els.enemyBadge.textContent = (onda.chefe ? "👑 CHEFE: " : "Invasor: ") + onda.inimigoNome;
+
+    els.logicType.textContent = onda.tipoDesafio;
+    els.logicHintBadge.textContent = "Dificuldade: " + onda.dificuldade;
+    els.logicPrompt.textContent = onda.pergunta;
+
+    els.feedback.hidden = true;
+    els.feedback.className = "feedback";
+
+    atualizarHud();
+    desenharEquipe();
+    reportarAltura();
+  }
+
+  function mostrarFeedback(acertou, texto) {
+    els.feedback.hidden = false;
+    els.feedback.className = "feedback " + (acertou ? "is-correct" : "is-wrong");
+    els.feedback.textContent = (acertou ? "✅ " : "❌ ") + texto;
+    reportarAltura();
+  }
+
+  function jogarTurno(guardiao) {
+    if (estado.bloqueado || estado.terminou) return;
+    iniciarCronometro();
+
+    var onda = ONDAS[estado.ondaAtual];
+    estado.bloqueado = true;
+    estado.guardiaoAtivo = guardiao;
+    desenharEquipe();
+
+    if (guardiao.id === onda.corretaId) {
+      estado.projetil = { progresso: 0, cor: guardiao.cores3d.aura };
+
+      // Bônus multiplicado pelo nível da torre
+      var multiplicador = 1 + (estado.nivelTorre - 1) * 0.25;
+      var pontosGanhos = Math.round(guardiao.bonusPontos * multiplicador);
+      var gemasGanhas = 25 + (guardiao.bonusGemas || 0);
+
+      estado.pontos += pontosGanhos;
+      estado.gemas += gemasGanhas;
+      if (guardiao.curaBase) {
+        estado.vidaBase = Math.min(100, estado.vidaBase + guardiao.curaBase);
+      }
+
+      atualizarHud();
+      mostrarFeedback(
+        true,
+        onda.explicacaoAcerto + " (+" + pontosGanhos + " pts | +" + gemasGanhas + " 💎)"
+      );
+
+      window.setTimeout(function () {
+        avancarDepoisDaOnda();
+      }, 1500);
+    } else {
+      // Invasor avança até a base quando erra
+      estado.inimigoAlvoX = 160;
+      var dano = guardiao.id === "terra" ? 15 : 35;
+      estado.vidaBase = Math.max(0, estado.vidaBase - dano);
+      atualizarHud();
+      mostrarFeedback(false, onda.explicacaoErro + " (-" + dano + "% de vida na Base)");
+
+      if (estado.vidaBase <= 0) {
+        window.setTimeout(function () {
+          finalizarJogo(false);
+        }, 1500);
+      } else {
+        window.setTimeout(function () {
+          estado.bloqueado = false;
+          estado.guardiaoAtivo = null;
+          estado.inimigoAlvoX = -40;
+          estado.inimigoX = -120;
+          desenharEquipe();
+        }, 1650);
+      }
+    }
+  }
+
+  function evoluirTorres() {
+    var custo = estado.nivelTorre * 50;
+    if (estado.nivelTorre >= 3 || estado.gemas < custo) return;
+    estado.gemas -= custo;
+    estado.nivelTorre += 1;
+    criarExplosaoParticulas(90, 30, 0, "#fbbf24");
+    atualizarHud();
+  }
+
+  function avancarDepoisDaOnda() {
+    var proximaIndex = estado.ondaAtual + 1;
+
+    if (proximaIndex >= ONDAS.length) {
+      finalizarJogo(true);
+      return;
+    }
+
+    var proximaOnda = ONDAS[proximaIndex];
+    var idParaSortear = null;
+
+    if (estado.equipeIds.indexOf(proximaOnda.corretaId) === -1) {
+      idParaSortear = proximaOnda.corretaId;
+    } else {
+      for (var i = 0; i < GUARDIOES_CATALOGO.length; i++) {
+        if (estado.equipeIds.indexOf(GUARDIOES_CATALOGO[i].id) === -1) {
+          idParaSortear = GUARDIOES_CATALOGO[i].id;
+          break;
+        }
+      }
+    }
+
+    if (idParaSortear) {
+      abrirModalSorteio(idParaSortear);
+    } else {
+      estado.ondaAtual = proximaIndex;
+      carregarOnda();
+    }
+  }
+
+  function abrirModalSorteio(idGuardiao) {
+    estado.proximoSorteioId = idGuardiao;
+    els.summonOrb.textContent = "💎";
+    els.summonStatus.textContent = "Cristal 3D carregado! Clique para invocar no Banner.";
+    els.btnSummon.hidden = false;
+    els.btnSummon.disabled = false;
+    els.btnNextWave.hidden = true;
+    els.summonModal.hidden = false;
+  }
+
+  function executarSorteio() {
+    els.btnSummon.disabled = true;
+    els.summonStatus.textContent = "Girando Banner 3D...";
+
+    var passos = 0;
+    var roleta = window.setInterval(function () {
+      var aleatorio = GUARDIOES_CATALOGO[passos % GUARDIOES_CATALOGO.length];
+      els.summonOrb.textContent = aleatorio.emoji;
+      passos++;
+
+      if (passos >= 10) {
+        window.clearInterval(roleta);
+        var ganho = buscarGuardiao(estado.proximoSorteioId);
+        if (estado.equipeIds.indexOf(ganho.id) === -1) {
+          estado.equipeIds.push(ganho.id);
+        }
+
+        els.summonOrb.textContent = ganho.emoji;
+        els.summonStatus.textContent =
+          "[" + ganho.raridade.toUpperCase() + "] " + ganho.nome + " (" + ganho.elemento + ") foi invocado!";
+        els.btnSummon.hidden = true;
+        els.btnNextWave.hidden = false;
+        atualizarHud();
+      }
+    }, 90);
+  }
+
+  function finalizarJogo(venceu) {
+    estado.terminou = true;
+    pararCronometro();
+
+    var tempoMs = estado.inicioTempo ? Date.now() - estado.inicioTempo : 0;
+    var pontuacaoMaxima = 1800;
+
+    els.resultIcon.textContent = venceu ? "🏆" : "💥";
+    els.resultTitle.textContent = venceu ? "Reino Omi Protegido!" : "A Base Caiu!";
+    els.resultText.textContent = venceu
+      ? "Incrível! Você venceu todas as 8 ondas de lógica 3D com " +
+        estado.pontos +
+        " pontos em " +
+        formatarTempo(tempoMs) +
+        "."
+      : "Os invasores romperam as defesas na onda " +
+        (estado.ondaAtual + 1) +
+        ". Você fez " +
+        estado.pontos +
+        " pontos. Tente novamente!";
+
+    els.result.hidden = false;
+
+    window.parent.postMessage(
+      {
+        type: "vrgame:finish",
+        score: estado.pontos,
+        maxScore: pontuacaoMaxima,
+        timeMs: tempoMs,
+        detail: { jogo: "personagens-omi-tower-defense" },
+      },
+      "*"
+    );
+  }
+
+  function reiniciarJogo() {
+    pararCronometro();
+    estado.ondaAtual = 0;
+    estado.vidaBase = 100;
+    estado.gemas = 100;
+    estado.nivelTorre = 1;
+    estado.pontos = 0;
+    estado.inicioTempo = null;
+    estado.terminou = false;
+    estado.bloqueado = false;
+    estado.equipeIds = ["agua", "fogo"];
+    estado.proximoSorteioId = null;
+    estado.particulas = [];
+
+    els.timer.textContent = "0,0s";
+    els.result.hidden = true;
+    els.summonModal.hidden = true;
+    carregarOnda();
+  }
+
+  function aplicarTema(tema) {
+    if (tema === "dark" || tema === "light") {
+      document.documentElement.dataset.theme = tema;
+    }
+  }
+
+  function temaPreferido() {
+    try {
+      var daUrl = new URLSearchParams(window.location.search).get("theme");
+      if (daUrl === "dark" || daUrl === "light") return daUrl;
+    } catch (erro) {}
+
+    try {
+      var salvo = window.localStorage.getItem("theme");
+      if (salvo === "dark" || salvo === "light") return salvo;
+    } catch (erro) {}
+
+    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+
+  var ultimaAltura = 0;
+  function reportarAltura() {
+    var altura = Math.ceil(document.body.getBoundingClientRect().height);
+    if (Math.abs(altura - ultimaAltura) < 4) return;
+    ultimaAltura = altura;
+    window.parent.postMessage({ type: "vrgame:resize", height: altura }, "*");
+  }
+
+  window.addEventListener("message", function (event) {
+    if (!event.data) return;
+    if (event.data.type === "vrgame:theme") {
+      aplicarTema(event.data.theme);
+    }
+    if (event.data.type === "vrgame:fullscreen") {
+      document.documentElement.classList.toggle("is-fullscreen", Boolean(event.data.fullscreen));
+    }
+  });
+
+  els.btnUpgrade.addEventListener("click", evoluirTorres);
+  els.btnSummon.addEventListener("click", executarSorteio);
+  els.btnNextWave.addEventListener("click", function () {
+    els.summonModal.hidden = true;
+    estado.ondaAtual += 1;
+    carregarOnda();
+  });
+  els.restart.addEventListener("click", reiniciarJogo);
+  els.playAgain.addEventListener("click", reiniciarJogo);
+
+  aplicarTema(temaPreferido());
+  window.addEventListener("resize", reportarAltura);
+  if ("ResizeObserver" in window) {
+    new ResizeObserver(reportarAltura).observe(document.body);
+  }
+
+  carregarOnda();
+  window.requestAnimationFrame(renderizarCena3D);
+})();
