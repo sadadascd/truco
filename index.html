@@ -4,16 +4,16 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
-    <title>Personagens: Omi Tower Defense (POTW)</title>
+    <title>Personagens: Omi Tower Defense (POTW) 3D</title>
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
     <div class="app">
       <header class="top">
         <div>
-          <span class="kicker">Pensamento Lógico • 9º Ano</span>
+          <span class="kicker">Pensamento Lógico • 9º Ano • Edição 3D</span>
           <h1 id="title">Personagens: Omi Tower Defense (POTW)</h1>
-          <p class="subtitle">Analise a regra lógica, invoque guardiões e defenda a base!</p>
+          <p class="subtitle">Resolva a regra lógica e invoque guardiões 3D para defender a torre!</p>
         </div>
         <button id="restart" class="btn" type="button">Reiniciar</button>
       </header>
@@ -27,36 +27,16 @@
           <span class="pill">Tempo: <strong id="timer">0,0s</strong></span>
         </div>
 
-        <!-- Arena com cenários dinâmicos -->
-        <section id="arena" class="arena theme-floresta" aria-label="Arena de defesa">
+        <!-- Arena 3D -->
+        <section id="arena" class="arena theme-floresta" aria-label="Arena 3D de defesa">
           <div class="arena-header">
-            <span id="biome-badge" class="biome-badge">🌲 Floresta Ancestral</span>
-            <span id="enemy-badge" class="enemy-badge">Invasor: Chama Rubra 🔥</span>
+            <span id="biome-badge" class="biome-badge">🌲 Floresta Ancestral 3D</span>
+            <span id="enemy-badge" class="enemy-badge">Invasor: Chama Rubra</span>
           </div>
 
-          <!-- Pista visual do Tower Defense -->
-          <div class="lane">
-            <div class="portal-box" aria-hidden="true">
-              <span class="portal-icon">🌀</span>
-              <span class="entity-label">Portal</span>
-            </div>
-
-            <div class="track">
-              <div id="enemy-unit" class="unit enemy-unit">
-                <span id="enemy-emoji" class="unit-emoji">🔥</span>
-                <span id="enemy-name" class="unit-name">Chama</span>
-              </div>
-              <div class="track-arrow" aria-hidden="true">➔➔➔</div>
-              <div id="defender-slot" class="unit defender-slot">
-                <span id="defender-emoji" class="unit-emoji">🛡️</span>
-                <span id="defender-name" class="unit-name">Aguardando</span>
-              </div>
-            </div>
-
-            <div class="base-box" aria-hidden="true">
-              <span class="base-icon">🏰</span>
-              <span class="entity-label">Base</span>
-            </div>
+          <!-- Palco 3D renderizado em Canvas -->
+          <div class="viewport-3d">
+            <canvas id="canvas-3d" width="760" height="260" aria-label="Cenário 3D do Tower Defense"></canvas>
           </div>
 
           <!-- Desafio lógico da onda -->
@@ -72,8 +52,8 @@
         <!-- Equipe de guardiões do jogador -->
         <section class="deck-section" aria-label="Seus Guardiões">
           <div class="deck-header">
-            <h2 class="section-title">Escolha o Guardião para Defender:</h2>
-            <span id="team-count" class="team-count">1/4 Guardiões</span>
+            <h2 class="section-title">Escolha o Guardião 3D para Defender:</h2>
+            <span id="team-count" class="team-count">2/5 Guardiões</span>
           </div>
           <div id="cards-grid" class="cards-grid"></div>
         </section>
@@ -84,7 +64,7 @@
     <div id="summon-modal" class="overlay" hidden>
       <div class="modal summon-card" role="dialog" aria-modal="true" aria-labelledby="summon-title">
         <span class="kicker">Onda Concluída!</span>
-        <h2 id="summon-title">Portal de Sorteio</h2>
+        <h2 id="summon-title">Portal de Sorteio 3D</h2>
         <p class="modal-desc">Você ganhou um cristal de invocação! Clique abaixo para sortear um novo guardião.</p>
         
         <div id="summon-reveal" class="summon-reveal">
